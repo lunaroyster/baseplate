@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "lint:check": "eslint .",
+    "lint:check": "oxlint",
+    "lint:fix": "oxlint --fix",
     "format:check": "turbo format:check",
     "format:write": "turbo format:write",
     "type:check": "turbo type:check",
@@ -18,6 +19,8 @@
   "keywords": [],
   "author": "lunaroyster",
   "devDependencies": {
+    "oxlint": "^1.100.0",
+    "oxlint-tsgolint": "^7.1.2000",
     "turbo": "^2.11.18"
   },
   "packageManager": "pnpm@9.1.3",
