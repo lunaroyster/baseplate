@@ -1,4 +1,3 @@
 packages:
   - "pkgs/*"
   - "next"
-  - "expo"

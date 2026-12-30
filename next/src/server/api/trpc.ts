@@ -11,7 +11,6 @@ import { initTRPC, TRPCError } from "@trpc/server";
 import superjson from "superjson";
 import { ZodError } from "zod";
 
-import { authClient } from "@/app/auth";
 import { db } from "@/server/db";
 import { getSessionNoRefresh } from "../auth";
 
