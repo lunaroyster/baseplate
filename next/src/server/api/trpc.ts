@@ -112,22 +112,41 @@ const timingMiddleware = t.middleware(async ({ next, path }) => {
 export const publicProcedure = t.procedure.use(timingMiddleware);
 
 /**
+ * Database procedure
+ *
+ * The database is optional, so `ctx.db` can be null. Use this for queries and mutations that need it:
+ * it guarantees `ctx.db` is not null.
+ */
+export const dbProcedure = publicProcedure.use(({ ctx, next }) => {
+  if (!ctx.db) {
+    throw new TRPCError({
+      code: "INTERNAL_SERVER_ERROR",
+      message: "DATABASE_URL is not set",
+    });
+  }
+
+  return next({ ctx: { db: ctx.db } });
+});
+
+/**
  * Protected (authenticated) procedure
  *
  * If you want a query or mutation to ONLY be accessible to logged in users, use this. It verifies
- * the session is valid and guarantees `ctx.session.user` is not null.
+ * the session is valid and guarantees `ctx.session.user` and `ctx.db` are not null.
  *
  * @see https://trpc.io/docs/procedures
  */
 export const protectedProcedure = t.procedure
   .use(timingMiddleware)
   .use(({ ctx, next }) => {
-    if (!ctx.session?.user) {
+    // Without a database there are no sessions
+    if (!ctx.db || !ctx.session?.user) {
       throw new TRPCError({ code: "UNAUTHORIZED" });
     }
 
     return next({
       ctx: {
+        db: ctx.db,
         // infers the `session` as non-nullable
         session: { ...ctx.session, user: ctx.session.user },
       },

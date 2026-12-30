@@ -1,13 +1,17 @@
 import { createEnv } from "@t3-oss/env-nextjs";
 import { z } from "zod";
 
+// The database is optional. Auth stores its users there, so it is only
+// configured when a database is.
+const hasDatabase = !!process.env.DATABASE_URL;
+
 export const env = createEnv({
   /**
    * Specify your server-side environment variables schema here. This way you can ensure the app
    * isn't built with invalid env vars.
    */
   server: {
-    DATABASE_URL: z.string().url(),
+    DATABASE_URL: z.string().url().optional(),
     NODE_ENV: z
       .enum(["development", "test", "production"])
       .default("development"),
@@ -15,10 +19,12 @@ export const env = createEnv({
     SENTRY_DSN: z.string().optional(),
 
     BETTER_AUTH_SECRET:
-      process.env.NODE_ENV === "production"
+      hasDatabase && process.env.NODE_ENV === "production"
         ? z.string()
         : z.string().optional(),
-    BETTER_AUTH_URL: z.string().url(),
+    BETTER_AUTH_URL: hasDatabase
+      ? z.string().url()
+      : z.string().url().optional(),
   },
 
   /**

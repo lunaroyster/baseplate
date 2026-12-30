@@ -4,15 +4,18 @@ import { cache } from "react";
 import { headers } from "next/headers";
 import { db } from "./db";
 
-export const auth = betterAuth({
-  database: drizzleAdapter(db, {
-    provider: "pg",
-  }),
-  emailAndPassword: {
-    enabled: true,
-  },
-  socialProviders: {},
-});
+/** Null when there is no database, since that is where users are stored. */
+export const auth = db
+  ? betterAuth({
+      database: drizzleAdapter(db, {
+        provider: "pg",
+      }),
+      emailAndPassword: {
+        enabled: true,
+      },
+      socialProviders: {},
+    })
+  : null;
 
 /**
  * Gets the session, extends session expiry
@@ -22,6 +25,8 @@ export const auth = betterAuth({
  * Not in server components.
  */
 export const getSession = cache(async () => {
+  if (!auth) return null;
+
   return await auth.api.getSession({
     headers: await headers(),
   });
@@ -33,6 +38,8 @@ export const getSession = cache(async () => {
  * Will not extend session. For use in server components.
  */
 export const getSessionNoRefresh = cache(async () => {
+  if (!auth) return null;
+
   return await auth.api.getSession({
     headers: await headers(),
     query: { disableRefresh: true },
