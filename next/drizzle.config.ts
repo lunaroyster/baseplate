@@ -1,5 +1,5 @@
+import "./load-env.js"; // must come before env, which validates on import
 import { env } from "@/env";
-import "dotenv/config";
 import { defineConfig } from "drizzle-kit";
 
 export default defineConfig({

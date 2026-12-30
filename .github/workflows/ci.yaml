@@ -9,39 +9,24 @@ on:
       - main
 
 jobs:
-  typescript:
+  check:
+    name: ${{ matrix.script }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        script: ["type:check", "format:check", "lint:check", "next:build"]
+    env:
+      # Placeholders so env validation passes. The build doesn't connect to anything.
+      DATABASE_URL: postgresql://postgres:password@localhost:5432/baseplate
+      BETTER_AUTH_URL: http://localhost:3000
+      BETTER_AUTH_SECRET: ci-placeholder-not-a-real-secret-0123456789
     steps:
-      - uses: actions/checkout@v2
-      - uses: pnpm/action-setup@v2.0.1
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6 # version comes from packageManager
+      - uses: actions/setup-node@v7
         with:
-          version: 9.1.3
-      - run: pnpm install
-      - run: pnpm type:check
-  format:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v2
-      - uses: pnpm/action-setup@v2.0.1
-        with:
-          version: 9.1.3
-      - run: pnpm install
-      - run: pnpm format:check
-  lint:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v2
-      - uses: pnpm/action-setup@v2.0.1
-        with:
-          version: 9.1.3
-      - run: pnpm install
-      - run: pnpm lint:check
-  # test:
-  #   runs-on: ubuntu-latest
-  #   steps:
-  #     - uses: actions/checkout@v2
-  #     - uses: pnpm/action-setup@v2.0.1
-  #       with:
-  #         version: 9.1.3
-  #     - run: pnpm install
-  #     - run: pnpm test:all
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm ${{ matrix.script }}

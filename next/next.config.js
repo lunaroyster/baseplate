@@ -1,20 +1,9 @@
-import dotenv from "dotenv";
-dotenv.config({ path: "../.env" }); // use .env in parent repo
+import "./load-env.js"; // use .env in parent repo
 
 import { withSentryConfig } from "@sentry/nextjs";
 
 /** @type {import('next').NextConfig} */
-const config = {
-  webpack: (config) => {
-    config.ignoreWarnings = [
-      {
-        message:
-          /Critical dependency: the request of a dependency is an expression/,
-      },
-    ];
-    return config;
-  },
-};
+const config = {};
 
 export default process.env.SENTRY_DSN
   ? withSentryConfig(config, {
