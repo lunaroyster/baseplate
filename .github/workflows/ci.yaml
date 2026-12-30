@@ -10,15 +10,19 @@ on:
 
 jobs:
   check:
-    name: ${{ matrix.script }}
+    name: ${{ matrix.script }}${{ matrix.database-url == '' && ' (no database)' || '' }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         script: ["type:check", "format:check", "lint:check", "next:build"]
+        database-url: ["postgresql://postgres:password@localhost:5432/baseplate"]
+        include:
+          - script: next:build
+            database-url: ""
     env:
       # Placeholders so env validation passes. The build doesn't connect to anything.
-      DATABASE_URL: postgresql://postgres:password@localhost:5432/baseplate
+      DATABASE_URL: ${{ matrix.database-url }}
       BETTER_AUTH_URL: http://localhost:3000
       BETTER_AUTH_SECRET: ci-placeholder-not-a-real-secret-0123456789
     steps:

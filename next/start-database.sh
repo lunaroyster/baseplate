@@ -43,6 +43,11 @@ fi
 set -a
 source "$ENV_FILE"
 
+if [ -z "$DATABASE_URL" ]; then
+  echo "DATABASE_URL is not set. Uncomment it in $ENV_FILE and try again."
+  exit 1
+fi
+
 DB_PASSWORD=$(echo "$DATABASE_URL" | awk -F':' '{print $3}' | awk -F'@' '{print $1}')
 DB_PORT=$(echo "$DATABASE_URL" | awk -F':' '{print $4}' | awk -F'\/' '{print $1}')
 DB_NAME=$(echo "$DATABASE_URL" | awk -F'/' '{print $4}' | awk -F'?' '{print $1}')
