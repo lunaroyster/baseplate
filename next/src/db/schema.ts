@@ -1,16 +1,6 @@
 import { relations } from "drizzle-orm";
 
-import {
-  pgTable,
-  serial,
-  varchar,
-  timestamp,
-  text,
-  integer,
-  index,
-  unique,
-  boolean,
-} from "drizzle-orm/pg-core";
+import { pgTable, timestamp, text, index, boolean } from "drizzle-orm/pg-core";
 
 export const user = pgTable("user", {
   id: text("id").primaryKey(),

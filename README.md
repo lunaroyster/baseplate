@@ -18,3 +18,11 @@ I also care deeply about a template being clean and minimalist. This repo curren
 ## Initialization
 
 `npx baseplate <project name>`
+
+This creates the project with its own git repo and a `.env`. Then:
+
+```bash
+cd <project name>
+pnpm install
+pnpm next:dev
+```
